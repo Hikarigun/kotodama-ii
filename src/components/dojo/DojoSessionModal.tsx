@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { ControlPrompt, PsButtonIcon, type PsIconKind } from '@/components/icons/DualSenseIcons';
 import { checkTypedAnswer, imeEngine } from '@/core/ime';
+import { formatQuizModePt } from '@/core/labels';
 import { BOX_MASTERY_PCT } from '@/core/srsMastery';
 import { ttsEngine } from '@/core/tts';
 import { useAppStore } from '@/store/useAppStore';
@@ -296,7 +297,7 @@ export function DojoSessionModal({ externalActionRef }: DojoSessionModalProps) {
               DOJO · {activeDojoSession.currentIndex + 1}/{activeDojoSession.totalQuestions}
             </span>
             <span className="text-xs font-semibold text-ink-primary">{activeDojoSession.title}</span>
-            <span className="text-[10px] uppercase text-ink-muted">[{q.mode}]</span>
+            <span className="text-[10px] uppercase text-ink-muted">[{formatQuizModePt(q.mode)}]</span>
           </div>
           <div className="flex items-center gap-2">
             <button

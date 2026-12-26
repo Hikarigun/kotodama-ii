@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { ControlPrompt, PsButtonIcon, type PsIconKind } from '@/components/icons/DualSenseIcons';
 import { checkTypedAnswer, imeEngine } from '@/core/ime';
+import { formatQuizModePt } from '@/core/labels';
 import { BOX_MASTERY_PCT } from '@/core/srsMastery';
 import { ttsEngine } from '@/core/tts';
 import { useAppStore } from '@/store/useAppStore';
@@ -293,7 +294,7 @@ export function ChallengeModal({ externalActionRef }: ChallengeModalProps) {
               {activeChallenge.upgradeLevel > 0 ? ` +${activeChallenge.upgradeLevel}` : ''}
             </span>
             <span className="text-[11px] uppercase text-ink-secondary">
-              MODO: {q.mode} · JLPT N{q.jlpt || '5'}
+              MODO: {formatQuizModePt(q.mode)} · JLPT N{q.jlpt || '5'}
             </span>
           </div>
 
@@ -326,7 +327,7 @@ export function ChallengeModal({ externalActionRef }: ChallengeModalProps) {
               title={fogLocked ? 'Névoa ativa: +20% dano bônus!' : 'Alternar Furigana'}
             >
               {showFurigana ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-              <span>{fogLocked ? 'Névoa (+20%)' : showFurigana ? 'Furigana ON' : 'Furigana OFF'}</span>
+              <span>{fogLocked ? 'Névoa (+20%)' : showFurigana ? 'Furigana Ligado' : 'Furigana Desligado'}</span>
             </button>
           </div>
         </div>

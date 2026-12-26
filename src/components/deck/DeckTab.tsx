@@ -11,6 +11,7 @@ import {
   Unlock,
 } from 'lucide-react';
 import { sfxEngine } from '@/core/sfx';
+import { formatQuizModePt } from '@/core/labels';
 import { ALL_CARDS, CARD_BY_ID, getCardUnlockCost, getCardUpgradeCost } from '@/data/cards';
 import { ALL_RELICS } from '@/data/relics';
 import { useGameStore } from '@/store/useGameStore';
@@ -198,7 +199,7 @@ export function DeckTab({ externalActionRef }: DeckTabProps) {
                       {card.name}
                       {upLv > 0 && <span className="ml-1 text-ink-warn">+{upLv}</span>}
                     </span>
-                    <span className="text-[10px] uppercase text-ink-muted">{card.quizMode}</span>
+                    <span className="text-[10px] uppercase text-ink-muted">{formatQuizModePt(card.quizMode)}</span>
                     <button
                       type="button"
                       disabled={activeDeck.cardIds.length <= 8}
@@ -270,7 +271,7 @@ export function DeckTab({ externalActionRef }: DeckTabProps) {
                         </div>
                         <div className="mt-0.5 flex items-center gap-2 text-[10px]">
                           <span className="jp-text text-ink-muted">{card.jpTag}</span>
-                          <span className="uppercase text-ink-info">[{card.quizMode}]</span>
+                          <span className="uppercase text-ink-info">[{formatQuizModePt(card.quizMode)}]</span>
                           <span className="text-ink-muted">
                             {card.classic ? 'CLÁSSICA' : 'TÁTICA'}
                           </span>

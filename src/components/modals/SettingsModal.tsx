@@ -127,7 +127,7 @@ export function SettingsModal({ open, onClose, onOpenThemeStudio }: SettingsModa
                   }}
                   className="rounded-control border border-ink-accent bg-ink-accent/15 px-2.5 py-1 text-[11px] font-bold text-ink-accent"
                 >
-                  Abrir Estúdio com Preview
+                  Abrir Estúdio com Prévia
                 </button>
               )}
             </div>
@@ -323,7 +323,7 @@ export function SettingsModal({ open, onClose, onOpenThemeStudio }: SettingsModa
                   checked={settings.showEnBadge}
                   onChange={(e) => void patchSettings({ showEnBadge: e.target.checked })}
                 />
-                Mostrar badge discreto EN em glosas JMdict sem PT-BR
+                Mostrar selo discreto EN em verbetes raros do Dicionário Offline sem PT-BR
               </label>
             </div>
           </section>

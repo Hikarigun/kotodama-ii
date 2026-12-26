@@ -240,7 +240,7 @@ export function ThemeStudioModal({ open, onClose, externalActionRef }: ThemeStud
             <div>
               <div className="mb-1.5 flex items-center justify-between text-[11px]">
                 <span className="font-bold uppercase tracking-wider text-ink-accent">
-                  Preview em Tempo Real
+                  Prévia em Tempo Real
                 </span>
                 <span className="text-ink-muted">{previewDef.shortName}</span>
               </div>
@@ -267,7 +267,7 @@ export function ThemeStudioModal({ open, onClose, externalActionRef }: ThemeStud
                           </span>
                         </>
                       ) : (
-                        <span className="text-[10px] text-ink-muted">PREVIEW</span>
+                        <span className="text-[10px] text-ink-muted">PRÉVIA</span>
                       )}
                     </div>
                   </div>
@@ -325,7 +325,7 @@ export function ThemeStudioModal({ open, onClose, externalActionRef }: ThemeStud
                           </span>
                         </div>
                         <div className="mt-1 font-bold text-ink-primary">Chama de kanji</div>
-                        <div className="jp-text text-[10px] text-ink-muted">漢字炎 · PWR 22</div>
+                        <div className="jp-text text-[10px] text-ink-muted">漢字炎 · PODER 22</div>
                       </button>
 
                       <button

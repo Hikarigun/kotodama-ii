@@ -249,7 +249,7 @@ export function WorldTab({ externalActionRef }: WorldTabProps) {
             <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-ink-warn">
               <InfinityIcon className="h-4 w-4" />
               <span>
-                {INFINITE_TOWER.name.toUpperCase()} ({INFINITE_TOWER.jpName}) · MODO ENDLESS SRS
+                {INFINITE_TOWER.name.toUpperCase()} ({INFINITE_TOWER.jpName}) · MODO INFINITO SRS
               </span>
             </div>
             <p className="mt-1 text-xs leading-relaxed text-ink-secondary">

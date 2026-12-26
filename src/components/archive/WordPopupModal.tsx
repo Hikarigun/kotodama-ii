@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BookOpen, Check, Pickaxe, Sparkles, Trash2, Volume2, X } from 'lucide-react';
 import { PsButtonIcon } from '@/components/icons/DualSenseIcons';
 import { lookupOfflineWord, type OfflineWordLookupResult } from '@/core/japaneseText';
+import { formatPosPt } from '@/core/labels';
 import { srsMasteryEngine } from '@/core/srsMastery';
 import { ttsEngine } from '@/core/tts';
 import { useAppStore } from '@/store/useAppStore';
@@ -277,7 +278,7 @@ export function WordPopupModal({
                             </span>
                           )}
                           <span className="rounded border border-border-primary px-1 text-ink-muted">
-                            {entry.pos}
+                            {formatPosPt(entry.pos)}
                           </span>
                           {entry.mLang === 'en' && (settings?.showEnBadge ?? true) && (
                             <span className="rounded border border-ink-warn/70 px-1 font-bold text-ink-warn">
@@ -287,9 +288,9 @@ export function WordPopupModal({
                         </div>
                       </div>
                       <div className="mt-1 text-ink-primary">{entry.m}</div>
-                      {entry.en.length > 1 && (
+                      {entry.mLang === 'en' && entry.en.length > 1 && (
                         <div className="mt-0.5 text-[11px] text-ink-muted">
-                          Glosas: {entry.en.slice(0, 4).join('; ')}
+                          Acepcões EN: {entry.en.slice(0, 4).join('; ')}
                         </div>
                       )}
                     </div>

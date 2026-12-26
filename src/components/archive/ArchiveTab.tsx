@@ -15,6 +15,7 @@ import {
   Workflow,
 } from 'lucide-react';
 import { CONJUGATION_FORM_LABELS_PT, conjugator } from '@/core/conjugator';
+import { formatConjugationClassPt, formatPosPt } from '@/core/labels';
 import { searchOfflineDictionary } from '@/core/japaneseText';
 import { flushRomajiToHiragana } from '@/core/ime';
 import { sfxEngine } from '@/core/sfx';
@@ -699,7 +700,7 @@ export function ArchiveTab({ externalActionRef }: ArchiveTabProps) {
 
                           <div className="mt-2 flex items-center justify-between text-[10px] text-ink-muted">
                             <span>
-                              N{v.jlpt} · {v.pos} · {reg ? `R${reg.number}` : v.regionId}
+                              N{v.jlpt} · {formatPosPt(v.pos)} · {reg ? `R${reg.number}` : v.regionId}
                             </span>
                             <span className={rec?.seen ? 'font-bold text-ink-accent' : ''}>
                               {rec?.seen ? `C${rec.box} · ${rec.masteryPct}%` : 'Não visto'}
@@ -992,7 +993,7 @@ export function ArchiveTab({ externalActionRef }: ArchiveTabProps) {
                           <span className="font-normal text-ink-secondary">({vb.reading})</span>
                         </span>
                         <span className="text-[10px] text-ink-muted">
-                          {vb.isGodanRuException ? 'Godan-る' : vb.conjugationClass} · N{vb.jlpt}
+                          {formatConjugationClassPt(vb.conjugationClass, vb.isGodanRuException)} · N{vb.jlpt}
                         </span>
                       </div>
                       <div className="truncate text-[11px] text-ink-primary">{vb.meaning}</div>
@@ -1009,7 +1010,7 @@ export function ArchiveTab({ externalActionRef }: ArchiveTabProps) {
                   <div>
                     <div className="flex items-center gap-2 text-[10px]">
                       <span className="rounded border border-ink-accent bg-ink-accent/15 px-1.5 py-0.5 font-bold text-ink-accent">
-                        {selectedVerb.conjugationClass.toUpperCase()}
+                        {formatConjugationClassPt(selectedVerb.conjugationClass, selectedVerb.isGodanRuException).toUpperCase()}
                       </span>
                       {selectedVerb.isGodanRuException && (
                         <span className="rounded border border-ink-warn bg-ink-warn/15 px-1.5 py-0.5 font-bold text-ink-warn">

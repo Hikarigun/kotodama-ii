@@ -1,4 +1,5 @@
 import { Flame, Shield, Sparkles, Swords, EyeOff, AlertTriangle } from 'lucide-react';
+import { formatQuizModePt } from '@/core/labels';
 import type { BattleState } from '@/types/game';
 import type { RegionDefinition } from '@/types/content';
 
@@ -264,7 +265,7 @@ export function VectorArena({ region, battle }: VectorArenaProps) {
 
             {battle.lastPlayedQuizMode && (
               <span className="rounded border border-border-subtle bg-bg-app/80 px-2 py-0.5 text-ink-secondary">
-                Último eco: <strong className="text-ink-primary">{battle.lastPlayedQuizMode}</strong>
+                Último eco: <strong className="text-ink-primary">{formatQuizModePt(battle.lastPlayedQuizMode)}</strong>
               </span>
             )}
           </div>

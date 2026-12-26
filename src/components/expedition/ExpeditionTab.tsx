@@ -18,6 +18,7 @@ import {
 import { VectorArena } from '@/components/arena/VectorArena';
 import { ControlPrompt } from '@/components/icons/DualSenseIcons';
 import { battleEngine } from '@/core/battleEngine';
+import { formatQuizModePt } from '@/core/labels';
 import { CARD_BY_ID } from '@/data/cards';
 import { CAMPAIGN_REGIONS } from '@/data/regions';
 import { RELIC_BY_ID } from '@/data/relics';
@@ -393,7 +394,7 @@ export function ExpeditionTab({
                             {card.energyCost}
                           </span>
                           <span className={`rounded border px-1 py-0.5 text-[9px] uppercase ${getCardTypeAccent(card.type)}`}>
-                            {card.quizMode}
+                            {formatQuizModePt(card.quizMode)}
                           </span>
                         </div>
                         <div className="mt-2 text-xs font-bold leading-tight text-ink-primary">
@@ -416,7 +417,7 @@ export function ExpeditionTab({
                           </span>
                         ) : (
                           <span className="text-ink-accent">
-                            {card.basePower > 0 ? `PWR ${Math.round(card.basePower * (1 + upgradeLv * 0.25))}` : 'TÁTICA'}
+                            {card.basePower > 0 ? `PODER ${Math.round(card.basePower * (1 + upgradeLv * 0.25))}` : 'TÁTICA'}
                           </span>
                         )}
                       </div>

@@ -443,7 +443,6 @@ export function KanjiStudio({ initialLiteral, onOpenWordPopup }: KanjiStudioProp
                   </span>
                   {selectedKanji.meaning}
                 </h3>
-                <div className="text-[11px] text-ink-muted">EN: {selectedKanji.meaningEn}</div>
               </div>
 
               <button

@@ -414,7 +414,7 @@ export function App() {
           <div className="mx-auto mt-16 max-w-lg rounded-panel border border-border-primary bg-bg-surface p-6 text-center shadow-panel">
             <Terminal className="mx-auto h-8 w-8 animate-pulse text-ink-accent" />
             <h2 className="mt-3 text-sm font-bold text-ink-accent">
-              BOOTING KOTODAMA OS 1994...
+              INICIALIZANDO KOTODAMA OS 1994...
             </h2>
             <p className="mt-1 text-xs text-ink-secondary">{loadingMessage}</p>
             {error && (
@@ -478,9 +478,9 @@ export function App() {
             <span className="inline-flex items-center gap-1 font-semibold">
               <Gamepad2 className="h-3 w-3 text-ink-accent" />
               {dualsenseConnected
-                ? 'DualSense ON'
+                ? 'DualSense Ativo'
                 : inputMode === 'gamepad'
-                  ? 'DualSense UI'
+                  ? 'Modo DualSense'
                   : 'Teclado (0 L2/R2)'}
             </span>
             {profile && (

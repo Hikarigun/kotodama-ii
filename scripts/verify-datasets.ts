@@ -51,6 +51,17 @@ const REQUIRED_SPEC_HOMOPHONES: Array<[string, string[]]> = [
   ['かえる', ['帰る', '変える']],
 ];
 
+// Advanced keigo forbidden in JLPT N5 example sentences
+const KEIGO_N5_RE =
+  /おいで|いらっしゃ|召し上が|おっしゃ|ござい|いたし|まいり|ご覧|存じ|拝見|恐縮|くださっ|いただき|なさっ|おられる|賜|申し上げ|伺い|お待たせ|お疲れ様|お邪魔|おかげさま|失礼いたし|存じ上げ|頂戴|お召し/;
+
+// Heuristic anti-English leak detectors for campaign PT-BR strings (meanings & sentences)
+const ENGLISH_GLOSS_LEAK_RE =
+  /\[EN\]|\b(to [a-z]{3,}|counter for|e\.g\.|esp\.|something|someone|anything|nothing|everything|because|however|therefore|although|through|without|between|against|towards|during|person who|one's own|rich person|wealthy person)\b/i;
+
+const ENGLISH_SENTENCE_LEAK_RE =
+  /\[EN\]|\b(I'm|you're|he's|she's|it's|we're|they're|don't|doesn't|didn't|won't|wouldn't|couldn't|shouldn't|can't|isn't|aren't|wasn't|weren't|the [a-z]{3,}|this is|that is|there is|there are|I have|I am|he is|she is|they are|we are|what is|where is|who is|do you|did you|are you|will you|would you)\b/i;
+
 function readJson<T>(relPath: string): T {
   const fullPath = path.join(DATA_DIR, relPath);
   if (!fs.existsSync(fullPath)) {
@@ -103,11 +114,15 @@ function main() {
   const dictEntryIds = new Set<string>();
   let dictTotalLoaded = 0;
   let dictCorrupted = 0;
+  let dictPtCount = 0;
+  let dictEnCount = 0;
   for (const ch of dictIndex.chunks) {
     const entries = readJson<DictEntry[]>(`dict/${ch.file}`);
     dictTotalLoaded += entries.length;
     for (const e of entries) {
       dictEntryIds.add(e.id);
+      if (e.mLang === 'pt') dictPtCount++;
+      else dictEnCount++;
       if (!e.m || isCorruptedText(e.m) || e.r.length === 0) {
         dictCorrupted++;
       }
@@ -201,17 +216,39 @@ function main() {
     `${vocabMissingDictLink} palavras do vocabulário JLPT não estão indexadas no dicionário offline.`,
   );
 
-  // Check PT-BR curated coverage for N5 & N4 core
-  const n5PtRate = vocabN5.filter((v) => v.meaningLang === 'pt').length / Math.max(1, vocabN5.length);
-  const n4PtRate = vocabN4.filter((v) => v.meaningLang === 'pt').length / Math.max(1, vocabN4.length);
+  // 3b. STRICT ANTI-ENGLISH GATE FOR 100% OF CAMPAIGN (N5, N4, N3)
+  const vocabEnItems = allVocab.filter((v) => v.meaningLang !== 'pt');
+  const vocabEnLeakItems = allVocab.filter((v) => ENGLISH_GLOSS_LEAK_RE.test(v.meaning));
   check(
-    n5PtRate >= 0.95,
-    `Cobertura PT-BR curada do N5 abaixo do esperado: ${(n5PtRate * 100).toFixed(1)}% (< 95%)`,
+    vocabEnItems.length === 0,
+    `TRAVA ANTI-INGLÊS: ${vocabEnItems.length} item(ns) de vocabulário da campanha ainda marcados como EN (ex.: ${vocabEnItems.slice(0, 5).map((v) => `${v.expression}=${v.meaning}`).join(', ')}).`,
   );
   check(
-    n4PtRate >= 0.95,
-    `Cobertura PT-BR curada do N4 abaixo do esperado: ${(n4PtRate * 100).toFixed(1)}% (< 95%)`,
+    vocabEnLeakItems.length === 0,
+    `TRAVA ANTI-INGLÊS: ${vocabEnLeakItems.length} item(ns) de vocabulário da campanha com possível vazamento em inglês (ex.: ${vocabEnLeakItems.slice(0, 5).map((v) => `${v.expression}="${v.meaning}"`).join(', ')}).`,
   );
+
+  // Verify key POS sanity fixes (Etapa 4)
+  const expectedPosChecks: Array<[string, string]> = [
+    ['そう', 'adverb'],
+    ['アウト', 'noun'],
+    ['まだ', 'adverb'],
+    ['多分', 'adverb'],
+    ['余り', 'adverb'],
+    ['いかが', 'adverb'],
+    ['大人', 'noun'],
+    ['お母さん', 'noun'],
+    ['お父さん', 'noun'],
+  ];
+  for (const [expr, expectedPos] of expectedPosChecks) {
+    const found = allVocab.find((v) => v.expression === expr);
+    if (found) {
+      check(
+        found.pos === expectedPos,
+        `POS inconsistente para "${expr}": esperado "${expectedPos}", obtido "${found.pos}".`,
+      );
+    }
+  }
 
   // Check SPEC §2 canonical homophones exist and are cleanly disambiguated
   for (const [reading, exprs] of REQUIRED_SPEC_HOMOPHONES) {
@@ -259,11 +296,24 @@ function main() {
   check(kanjiInvalidSvg === 0, `${kanjiInvalidSvg} kanjis sem SVG real válido do KanjiVG.`);
   check(kanjiCorrupted === 0, `${kanjiCorrupted} kanjis com tradução vazia, numérica ou corrompida.`);
   check(kanjiNoReadings === 0, `${kanjiNoReadings} kanjis sem leituras on/kun.`);
+  const kanjiEnItems = allKanji.filter((k) => k.meaningLang !== 'pt');
+  const kanjiEnLeakItems = allKanji.filter((k) => ENGLISH_GLOSS_LEAK_RE.test(k.meaning));
+  check(
+    kanjiEnItems.length === 0,
+    `TRAVA ANTI-INGLÊS: ${kanjiEnItems.length} kanjis da campanha ainda marcados como EN (${kanjiEnItems.slice(0, 5).map((k) => k.literal).join(', ')}).`,
+  );
+  check(
+    kanjiEnLeakItems.length === 0,
+    `TRAVA ANTI-INGLÊS: ${kanjiEnLeakItems.length} kanjis da campanha com possível vazamento em inglês (${kanjiEnLeakItems.slice(0, 5).map((k) => `${k.literal}="${k.meaning}"`).join(', ')}).`,
+  );
 
-  // 5. Sentences verification
+  // 5. Sentences verification (100% PT-BR + ZERO advanced keigo in N5)
   let sentCorrupted = 0;
   let sentUnlinked = 0;
   const seenSentIds = new Set<string>();
+  const sentEnItems: SentenceEntry[] = [];
+  const sentEnLeakItems: SentenceEntry[] = [];
+  const sentN5KeigoItems: SentenceEntry[] = [];
   for (const s of allSentences) {
     if (seenSentIds.has(s.tatoebaId)) errors.push(`Frase Tatoeba duplicada: ${s.tatoebaId}`);
     seenSentIds.add(s.tatoebaId);
@@ -273,11 +323,37 @@ function main() {
     if (s.vocabIds.length === 0) {
       sentUnlinked++;
     }
+    if (s.translationLang !== 'pt') {
+      sentEnItems.push(s);
+    }
+    if (ENGLISH_SENTENCE_LEAK_RE.test(s.translation)) {
+      sentEnLeakItems.push(s);
+    }
+    if (s.jlpt === 5 && KEIGO_N5_RE.test(s.jp)) {
+      sentN5KeigoItems.push(s);
+    }
   }
   check(sentCorrupted === 0, `${sentCorrupted} frases Tatoeba corrompidas ou vazias.`);
   check(sentUnlinked === 0, `${sentUnlinked} frases Tatoeba sem vínculo de vocabId.`);
+  check(
+    sentEnItems.length === 0,
+    `TRAVA ANTI-INGLÊS: ${sentEnItems.length} frases de campanha ainda marcadas como EN (ex.: ${sentEnItems.slice(0, 3).map((s) => `${s.id}="${s.translation}"`).join(' | ')}).`,
+  );
+  check(
+    sentEnLeakItems.length === 0,
+    `TRAVA ANTI-INGLÊS: ${sentEnLeakItems.length} frases de campanha com possível texto em inglês (ex.: ${sentEnLeakItems.slice(0, 3).map((s) => `${s.id}="${s.translation}"`).join(' | ')}).`,
+  );
+  check(
+    sentN5KeigoItems.length === 0,
+    `TRAVA DE NÍVEL N5: ${sentN5KeigoItems.length} frases N5 contêm keigo avançado (ex.: ${sentN5KeigoItems.slice(0, 3).map((s) => `${s.id}="${s.jp}"`).join(' | ')}).`,
+  );
 
-  // 6. Verbs & Adjectives critical SPEC §2 checks
+  // 6. Verbs & Adjectives critical SPEC §2 checks + Anti-English gate
+  const verbsEnItems = verbs.filter((v) => v.meaningLang !== 'pt');
+  check(
+    verbsEnItems.length === 0,
+    `TRAVA ANTI-INGLÊS: ${verbsEnItems.length} verbos/adjetivos de conjugação ainda marcados como EN.`,
+  );
   for (const form of REQUIRED_SPEC_VERBS) {
     const found = verbs.find((v) => v.dictionaryForm === form || v.reading === form);
     check(Boolean(found), `Verbo/adjetivo obrigatório da Seção 2 ausente em verbs.json: ${form}`);
@@ -308,12 +384,16 @@ function main() {
   }
 
   // Print summary table
+  const vocabPtCount = allVocab.filter((v) => v.meaningLang === 'pt').length;
+  const kanjiPtCount = allKanji.filter((k) => k.meaningLang === 'pt').length;
+  const sentPtCount = allSentences.filter((s) => s.translationLang === 'pt').length;
+  const verbsPtCount = verbs.filter((v) => v.meaningLang === 'pt').length;
   const rows = [
-    ['Vocabulário JLPT N5–N3', allVocab.length, `>= ${MINIMUMS.vocabTotal}`, `N5:${vocabN5.length} | N4:${vocabN4.length} | N3:${vocabN3.length} | PT:${allVocab.filter((v) => v.meaningLang === 'pt').length} (${(n5PtRate * 100).toFixed(0)}% N5 / ${(n4PtRate * 100).toFixed(0)}% N4) | EN:${allVocab.filter((v) => v.meaningLang === 'en').length}`],
-    ['Dicionário Offline (JMdict)', dictEntryIds.size, `>= ${MINIMUMS.dictTotal}`, `${dictIndex.chunkCount} chunks lazy | ${Object.keys(dictIndex.lookup).length} chaves indexadas`],
-    ['Kanjis com KanjiVG SVG real', allKanji.length, `>= ${MINIMUMS.kanjiTotal}`, `N5:${kanjiN5.length} | N4:${kanjiN4.length} | N3:${kanjiN3.length} | PT:${allKanji.filter((k) => k.meaningLang === 'pt').length}`],
-    ['Frases Tatoeba vinculadas', allSentences.length, `>= ${MINIMUMS.sentencesTotal}`, `N5:${sentencesN5.length} | N4:${sentencesN4.length} | N3:${sentencesN3.length} | PT:${allSentences.filter((s) => s.translationLang === 'pt').length} | EN:${allSentences.filter((s) => s.translationLang === 'en').length}`],
-    ['Verbos + Adjetivos (Conjug.)', verbs.length, `>= ${MINIMUMS.verbsAdjTotal}`, `Godan:${manifest.counts.verbsAndAdjectives.godan} (る:${manifest.counts.verbsAndAdjectives.godanRuExceptions}) | Ichidan:${manifest.counts.verbsAndAdjectives.ichidan} | Suru:${manifest.counts.verbsAndAdjectives.suru} | Kuru:${manifest.counts.verbsAndAdjectives.kuru} | Adj-i:${manifest.counts.verbsAndAdjectives.iAdj} | Adj-na:${manifest.counts.verbsAndAdjectives.naAdj}`],
+    ['Vocabulário JLPT N5–N3', allVocab.length, `>= ${MINIMUMS.vocabTotal}`, `N5:${vocabN5.length} | N4:${vocabN4.length} | N3:${vocabN3.length} | PT-BR:${vocabPtCount}/${allVocab.length} (100%) | EN:${allVocab.length - vocabPtCount}`],
+    ['Dicionário Offline (JMdict)', dictEntryIds.size, `>= ${MINIMUMS.dictTotal}`, `${dictIndex.chunkCount} chunks lazy | PT-BR:${dictPtCount} | EN fallback:${dictEnCount} (somente Leitor)`],
+    ['Kanjis com KanjiVG SVG real', allKanji.length, `>= ${MINIMUMS.kanjiTotal}`, `N5:${kanjiN5.length} | N4:${kanjiN4.length} | N3:${kanjiN3.length} | PT-BR:${kanjiPtCount}/${allKanji.length} (100%) | EN:${allKanji.length - kanjiPtCount}`],
+    ['Frases Tatoeba vinculadas', allSentences.length, `>= ${MINIMUMS.sentencesTotal}`, `N5:${sentencesN5.length} (0 keigo) | N4:${sentencesN4.length} | N3:${sentencesN3.length} | PT-BR:${sentPtCount}/${allSentences.length} (100%) | EN:${allSentences.length - sentPtCount}`],
+    ['Verbos + Adjetivos (Conjug.)', verbs.length, `>= ${MINIMUMS.verbsAdjTotal}`, `PT-BR:${verbsPtCount}/${verbs.length} (100%) | Godan:${manifest.counts.verbsAndAdjectives.godan} (る:${manifest.counts.verbsAndAdjectives.godanRuExceptions}) | Ichidan:${manifest.counts.verbsAndAdjectives.ichidan} | Suru:${manifest.counts.verbsAndAdjectives.suru} | Kuru:${manifest.counts.verbsAndAdjectives.kuru} | Adj-i:${manifest.counts.verbsAndAdjectives.iAdj} | Adj-na:${manifest.counts.verbsAndAdjectives.naAdj}`],
     ['Campanha Mundial', `${regionsPayload.acts.length} Atos · ${regionsPayload.regions.length} Regiões`, '3 Atos · 36 Regiões', '12 clássicas do Ato I preservadas + Torre Infinita'],
   ];
 

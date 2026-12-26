@@ -17,6 +17,7 @@ import {
   getAllowedConjugationForms,
 } from './conjugator';
 import { imeEngine, splitIntoMoras } from './ime';
+import { formatPosPt } from './labels';
 import {
   getKanjiSemanticTokens,
   hasTokenIntersection,
@@ -452,7 +453,7 @@ export class QuizGenerator implements IQuizGenerator {
             ? target.expression
             : target.reading;
 
-      const whyRight = `「${target.expression}」 (${target.reading}) significa "${target.meaning}" [${target.pos} · N${target.jlpt}].${exNote}`;
+      const whyRight = `「${target.expression}」 (${target.reading}) significa "${target.meaning}" [${formatPosPt(target.pos)} · N${target.jlpt}].${exNote}`;
 
       return {
         id: `q-${mode}-${target.id}-${rng.int(1e9)}`,

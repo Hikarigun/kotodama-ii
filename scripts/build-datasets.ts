@@ -28,6 +28,17 @@ import type {
 
 const OUT_DIR = path.resolve(process.cwd(), 'public', 'data');
 const DICT_DIR = path.join(OUT_DIR, 'dict');
+const DATA_PT_DIR = path.resolve(process.cwd(), 'scripts', 'data-pt');
+
+// Advanced keigo patterns disallowed in JLPT N5 example sentences
+const KEIGO_N5_RE =
+  /おいで|いらっしゃ|召し上が|おっしゃ|ござい|いたし|まいり|ご覧|存じ|拝見|恐縮|くださっ|いただき|なさっ|おられる|賜|申し上げ|伺い|お待たせ|お疲れ様|お邪魔|おかげさま|失礼いたし|存じ上げ|頂戴|お召し/;
+
+function loadOptionalPtJson(filename: string): Record<string, string> {
+  const full = path.join(DATA_PT_DIR, filename);
+  if (!fs.existsSync(full)) return {};
+  return JSON.parse(fs.readFileSync(full, 'utf8')) as Record<string, string>;
+}
 
 // ======================== RAW UPSTREAM INTERFACES ========================
 
@@ -119,33 +130,184 @@ function cleanCsvToken(raw: string): string {
   return s;
 }
 
-function mapCanonicalPos(jmdictPos: string[]): CanonicalPos {
-  const set = new Set(jmdictPos);
-  for (const p of set) {
+// Curated pedagogical POS overrides fixing known JMdict primary-tag quirks
+const POS_OVERRIDES: Record<string, CanonicalPos> = {
+  // Adverbs frequently misclassified as adj-na/noun by secondary JMdict tags
+  そう: 'adverb',
+  まだ: 'adverb',
+  多分: 'adverb',
+  余り: 'adverb',
+  あまり: 'adverb',
+  いかが: 'adverb',
+  随分: 'adverb',
+  中々: 'adverb',
+  なかなか: 'adverb',
+  かなり: 'adverb',
+  さっぱり: 'adverb',
+  案外: 'adverb',
+  そっくり: 'adverb',
+  ぴったり: 'adverb',
+  たっぷり: 'adverb',
+  大抵: 'adverb',
+  たいてい: 'adverb',
+  沢山: 'adverb',
+  たくさん: 'adverb',
+  一杯: 'adverb',
+  いっぱい: 'adverb',
+  直: 'adverb',
+  あいにく: 'adverb',
+  突然: 'adverb',
+  一生懸命: 'adverb',
+  まっすぐ: 'adverb',
+  あちこち: 'adverb',
+  もうすぐ: 'adverb',
+  できるだけ: 'adverb',
+  実は: 'adverb',
+  そのうち: 'adverb',
+  どうしても: 'adverb',
+  直接: 'adverb',
+  // Nouns frequently misclassified as adj-na/pronoun/expression
+  アウト: 'noun',
+  大人: 'noun',
+  黄色: 'noun',
+  本当: 'noun',
+  オーバー: 'noun',
+  ソフト: 'noun',
+  クラシック: 'noun',
+  味: 'noun',
+  格好: 'noun',
+  神: 'noun',
+  冒険: 'noun',
+  自然: 'noun',
+  順: 'noun',
+  馬鹿: 'noun',
+  発明: 'noun',
+  非常: 'noun',
+  骨: 'noun',
+  優: 'noun',
+  心配: 'noun',
+  失礼: 'noun',
+  寝坊: 'noun',
+  反対: 'noun',
+  邪魔: 'noun',
+  安心: 'noun',
+  楽しみ: 'noun',
+  秘密: 'noun',
+  お母さん: 'noun',
+  お父さん: 'noun',
+  お宅: 'noun',
+  チーズ: 'noun',
+  嘘: 'noun',
+  挨拶: 'noun',
+  味噌: 'noun',
+  最後: 'noun',
+  草: 'noun',
+  汗: 'noun',
+  棒: 'noun',
+  禁煙: 'noun',
+  方々: 'noun',
+  キロ: 'noun',
+  屋: 'noun',
+  様: 'noun',
+  // Core JLPT adj-na words whose JMdict sense[0] lists 'n' before 'adj-na'
+  安全: 'adj-na',
+  危険: 'adj-na',
+  自由: 'adj-na',
+  不便: 'adj-na',
+  便利: 'adj-na',
+  健康: 'adj-na',
+  暇: 'adj-na',
+  大変: 'adj-na',
+  別: 'adj-na',
+  だめ: 'adj-na',
+  駄目: 'adj-na',
+  嫌い: 'adj-na',
+  元気: 'adj-na',
+  上手: 'adj-na',
+  好き: 'adj-na',
+  下手: 'adj-na',
+  複雑: 'adj-na',
+  残念: 'adj-na',
+  丁寧: 'adj-na',
+  無理: 'adj-na',
+  適当: 'adj-na',
+  親切: 'adj-na',
+  熱心: 'adj-na',
+  真面目: 'adj-na',
+  特別: 'adj-na',
+  意外: 'adj-na',
+  見事: 'adj-na',
+  豊富: 'adj-na',
+  // Expressions, pronouns & conjunctions
+  久しぶり: 'expression',
+  なるほど: 'expression',
+  どうも: 'expression',
+  ただいま: 'expression',
+  よろしく: 'expression',
+  まさか: 'expression',
+  みんな: 'pronoun',
+  これ: 'pronoun',
+  それ: 'pronoun',
+  あれ: 'pronoun',
+  どれ: 'pronoun',
+  何か: 'pronoun',
+  いずれ: 'pronoun',
+  でも: 'conjunction',
+  あるいは: 'conjunction',
+  だって: 'conjunction',
+  ところで: 'conjunction',
+  そのうえ: 'conjunction',
+  更に: 'conjunction',
+  しかも: 'conjunction',
+};
+
+function mapPosListOrdered(posList: string[]): CanonicalPos | null {
+  const set = new Set(posList);
+  for (const p of posList) {
     if (p.startsWith('v5') || p === 'v1' || p === 'v1-s' || p === 'vk' || p === 'vs-i' || p === 'vs-s') {
       return 'verb';
     }
   }
   if (set.has('adj-i') || set.has('adj-ix')) return 'adj-i';
-  if (set.has('adj-na')) return 'adj-na';
-  if (set.has('adv') || set.has('adv-to')) return 'adverb';
   if (set.has('ctr')) return 'counter';
-  if (set.has('pn')) return 'pronoun';
   if (set.has('prt')) return 'particle';
   if (set.has('conj')) return 'conjunction';
-  if (set.has('exp') || set.has('int')) return 'expression';
-  if (
-    set.has('n') ||
-    set.has('n-t') ||
-    set.has('n-adv') ||
-    set.has('n-pref') ||
-    set.has('n-suf') ||
-    set.has('vs') ||
-    set.has('num')
-  ) {
-    return 'noun';
+  // Walk JMdict's own primary-first tag order so e.g. ['n','adj-na'] -> noun and ['adj-na','n'] -> adj-na
+  for (const p of posList) {
+    if (p === 'pn') return 'pronoun';
+    if (p === 'int' || p === 'exp') return 'expression';
+    if (p === 'adv' || p === 'adv-to') return 'adverb';
+    if (p === 'adj-na') return 'adj-na';
+    if (
+      p === 'n' ||
+      p === 'n-t' ||
+      p === 'n-adv' ||
+      p === 'n-pref' ||
+      p === 'n-suf' ||
+      p === 'vs' ||
+      p === 'num'
+    ) {
+      return 'noun';
+    }
   }
-  return 'other';
+  return null;
+}
+
+function mapCanonicalPos(
+  sense0Pos: string[],
+  allPos: string[],
+  expression?: string,
+  reading?: string,
+): CanonicalPos {
+  if (expression && reading && POS_OVERRIDES[`${expression}|${reading}`]) {
+    return POS_OVERRIDES[`${expression}|${reading}`]!;
+  }
+  if (expression && POS_OVERRIDES[expression]) {
+    return POS_OVERRIDES[expression]!;
+  }
+  const primary = mapPosListOrdered(sense0Pos);
+  if (primary) return primary;
+  return mapPosListOrdered(allPos) ?? 'other';
 }
 
 function normalizeForDupCheck(text: string): string {
@@ -172,6 +334,7 @@ const CSV_CORRECTIONS: Record<string, Array<{ expression: string; reading: strin
   '真中|まんなか': [{ expression: '真ん中', reading: 'まんなか' }],
   '堅|かたい': [{ expression: '堅い', reading: 'かたい' }],
   'お金持ち|かねもち': [{ expression: 'お金持ち', reading: 'おかねもち' }],
+  'お金持ち|かねもち; おかねもち': [{ expression: 'お金持ち', reading: 'おかねもち' }],
   '答|こたえ': [{ expression: '答え', reading: 'こたえ' }],
   '伯父|おじさん': [{ expression: 'おじさん', reading: 'おじさん' }],
   '伯母さん|おばさん': [{ expression: 'おばさん', reading: 'おばさん' }],
@@ -610,7 +773,18 @@ async function main() {
   }
 
   // ======================== STAGE B: JLPT N5-N3 VOCAB ========================
-  console.log('2) Construindo e saneando vocabulário JLPT N5–N3...');
+  console.log('2) Construindo e saneando vocabulário JLPT N5–N3 (100% PT-BR)...');
+
+  // Load curated modular PT-BR dictionaries from scripts/data-pt/
+  const modularVocabN5Pt = loadOptionalPtJson('vocab-n5-pt.json');
+  const modularVocabN4Pt = loadOptionalPtJson('vocab-n4-pt.json');
+  const modularVocabN3Pt = loadOptionalPtJson('vocab-n3-pt.json');
+  const modularVocabPt: Record<string, string> = {
+    ...modularVocabN3Pt,
+    ...modularVocabN4Pt,
+    ...modularVocabN5Pt,
+  };
+  const ptAltByVocabId = new Map<string, string[]>();
 
   const seenJmdictIds = new Set<string>();
   const seenExprRead = new Set<string>();
@@ -687,8 +861,12 @@ async function main() {
     const erKey = `${finalExpr}|${finalRead}${preferCounter ? '|ctr' : ''}`;
     if (seenJmdictIds.has(jm.id) || seenExprRead.has(erKey)) return;
 
+    const sense0Pos = jm.sense[0]?.partOfSpeech ?? [];
     const allPos = Array.from(new Set(jm.sense.flatMap((s) => s.partOfSpeech)));
-    const canonicalPos = preferCounter && allPos.includes('ctr') ? 'counter' : mapCanonicalPos(allPos);
+    const canonicalPos =
+      preferCounter && allPos.includes('ctr')
+        ? 'counter'
+        : mapCanonicalPos(sense0Pos, allPos, finalExpr, finalRead);
 
     const enSenseGlosses = jm.sense.flatMap((s) =>
       s.gloss.filter((g) => g.lang === 'eng').map((g) => g.text),
@@ -698,8 +876,13 @@ async function main() {
     );
     if (!primaryEn || isCorruptedText(primaryEn)) return;
 
+    const modularExact =
+      modularVocabPt[`${finalExpr}|${finalRead}`] ??
+      (finalExpr === finalRead ? modularVocabPt[`${finalRead}|${finalRead}`] : undefined);
+
     const curated =
       lookupCuratedPtBr(finalExpr, finalRead, preferCounter) ??
+      (modularExact ? { pt: modularExact } : null) ??
       (jlpt <= 4 ? null : lookupCuratedPtBrFallbackExpr(finalExpr));
 
     let meaning: string;
@@ -707,13 +890,17 @@ async function main() {
     let meaningPt: string | undefined;
     let disambiguator: string | undefined;
     const altMeanings: string[] = [];
+    const ptAlts: string[] = [];
 
     if (curated && !isCorruptedText(curated.pt)) {
       meaning = curated.pt.trim();
       meaningLang = 'pt';
       meaningPt = meaning;
       disambiguator = curated.disambiguator;
-      if (curated.altPt) altMeanings.push(...curated.altPt);
+      if (curated.altPt) {
+        altMeanings.push(...curated.altPt);
+        ptAlts.push(...curated.altPt);
+      }
     } else {
       meaning = primaryEn;
       meaningLang = 'en';
@@ -731,6 +918,7 @@ async function main() {
 
     seenJmdictIds.add(jm.id);
     seenExprRead.add(erKey);
+    if (ptAlts.length > 0) ptAltByVocabId.set(`v-${jm.id}`, ptAlts);
 
     allVocab.push({
       id: `v-${jm.id}`,
@@ -787,7 +975,7 @@ async function main() {
       for (const item of group) {
         item.hasHomophone = true;
       }
-      // Guarantee distinct display meaning within every homophone group
+      // Guarantee distinct display meaning within every homophone group (NEVER pulling English glosses into PT-BR!)
       const seenMeaningInGroup = new Map<string, VocabEntry>();
       for (const item of group) {
         const key = normalizeForDupCheck(item.meaning);
@@ -795,23 +983,28 @@ async function main() {
         if (prev) {
           // Disambiguate both items if neither had a parenthetical specifier
           if (!prev.meaning.includes('(')) {
-            const extraPrev = prev.altMeanings.find(
+            const prevPool = prev.meaningLang === 'pt' ? (ptAltByVocabId.get(prev.id) ?? []) : prev.altMeanings;
+            const extraPrev = prevPool.find(
               (a) => normalizeForDupCheck(a) !== key && a.length <= 24,
             );
             const tagPrev = extraPrev ?? prev.expression;
             prev.meaning = `${prev.meaning} (${tagPrev})`;
+            if (prev.meaningLang === 'pt') prev.meaningPt = prev.meaning;
             prev.disambiguator = prev.disambiguator ?? tagPrev;
           }
           if (!item.meaning.includes('(')) {
-            const extraCur = item.altMeanings.find(
+            const curPool = item.meaningLang === 'pt' ? (ptAltByVocabId.get(item.id) ?? []) : item.altMeanings;
+            const extraCur = curPool.find(
               (a) => normalizeForDupCheck(a) !== key && a.length <= 24,
             );
             const tagCur = extraCur ?? item.expression;
             item.meaning = `${item.meaning} (${tagCur})`;
+            if (item.meaningLang === 'pt') item.meaningPt = item.meaning;
             item.disambiguator = item.disambiguator ?? tagCur;
           }
           if (normalizeForDupCheck(prev.meaning) === normalizeForDupCheck(item.meaning)) {
             item.meaning = `${item.meaning} [${item.expression}]`;
+            if (item.meaningLang === 'pt') item.meaningPt = item.meaning;
             item.disambiguator = item.expression;
           }
         } else {
@@ -835,8 +1028,9 @@ async function main() {
       let candidate = item.meaning;
       let norm = normalizeForDupCheck(candidate);
       if (usedLabels.has(norm)) {
-        // Try secondary meaning disambiguator first
-        const secondary = item.altMeanings.find((a) => {
+        // Only pull PT-BR secondary labels for PT items; never leak raw English into PT display meaning
+        const altPool = item.meaningLang === 'pt' ? (ptAltByVocabId.get(item.id) ?? []) : item.altMeanings;
+        const secondary = altPool.find((a) => {
           const na = normalizeForDupCheck(a);
           return na !== norm && a.length >= 2 && a.length <= 28 && !candidate.includes(a);
         });
@@ -851,6 +1045,7 @@ async function main() {
           norm = normalizeForDupCheck(candidate);
         }
         item.meaning = candidate;
+        if (item.meaningLang === 'pt') item.meaningPt = candidate;
       }
       usedLabels.add(norm);
     }
@@ -1119,7 +1314,7 @@ async function main() {
   );
 
   // ======================== STAGE E: TATOEBA SENTENCES ========================
-  console.log('5) Processando frases reais do Tatoeba (PT + EN)...');
+  console.log('5) Processando frases reais do Tatoeba (100% PT-BR: jpn-por oficial + curadoria PT-BR)...');
 
   // Load Tatoeba Portuguese sentence map for direct jpn->por enrichment
   const porById = new Map<string, string>();
@@ -1141,22 +1336,53 @@ async function main() {
     const [jpnId, porId] = ln.split('\t');
     if (!jpnId || !porId) continue;
     const ptText = porById.get(porId);
-    if (!ptText || ptText.length < 3 || ptText.length > 160) continue;
+    if (!ptText || ptText.length < 3 || ptText.length > 180) continue;
     const existing = jpnIdToPt.get(jpnId);
     if (!existing || ptText.length < existing.length) {
       jpnIdToPt.set(jpnId, ptText);
     }
   }
 
-  // Build fast surface matcher for linking direct Tatoeba sentences to JLPT vocab IDs
-  const surfaceVocabList = allVocab
-    .filter((v) => v.expression.length >= 2 && /[\u4E00-\u9FAF\u30A0-\u30FF]/.test(v.expression))
-    .sort((a, b) => b.expression.length - a.expression.length);
-  const surfaceByFirstChar = new Map<string, VocabEntry[]>();
-  for (const v of surfaceVocabList) {
-    const ch = v.expression[0]!;
+  // Merge curated PT-BR Tatoeba translations from scripts/data-pt/sentences-pt.json (fills gaps without overwriting official jpn-por)
+  const curatedSentencesPt = loadOptionalPtJson('sentences-pt.json');
+  let curatedSentenceLoaded = 0;
+  for (const [tatId, ptText] of Object.entries(curatedSentencesPt)) {
+    const cleanPt = ptText.trim();
+    if (!cleanPt || cleanPt.length < 3 || cleanPt.length > 180 || isCorruptedText(cleanPt)) continue;
+    if (!jpnIdToPt.has(tatId)) {
+      jpnIdToPt.set(tatId, cleanPt);
+      curatedSentenceLoaded++;
+    }
+  }
+  console.log(
+    `   Mapa Tatoeba PT-BR carregado: ${jpnIdToPt.size} pares (curados extras: ${curatedSentenceLoaded})`,
+  );
+
+  // Build fast enhanced surface matcher (2+ char kanji/kata, standalone 1-kanji words, 3+ char N5/N4 kana words, verb/adj kanji stems)
+  const SINGLE_KANJI_RE = /[\u4E00-\u9FAF\u3400-\u4DBF]/;
+  const surfaceTokens: Array<{ token: string; v: VocabEntry }> = [];
+  for (const v of allVocab) {
+    const expr = v.expression;
+    if (expr.length >= 2 && /[\u4E00-\u9FAF\u30A0-\u30FF]/.test(expr)) {
+      surfaceTokens.push({ token: expr, v });
+    } else if (expr.length === 1 && SINGLE_KANJI_RE.test(expr)) {
+      surfaceTokens.push({ token: expr, v });
+    } else if (expr.length >= 3 && !SINGLE_KANJI_RE.test(expr) && v.jlpt >= 4) {
+      surfaceTokens.push({ token: expr, v });
+    }
+    if ((v.pos === 'verb' || v.pos === 'adj-i') && expr.length >= 3 && SINGLE_KANJI_RE.test(expr)) {
+      const stem = expr.slice(0, -1);
+      if (stem.length >= 2 && SINGLE_KANJI_RE.test(stem)) {
+        surfaceTokens.push({ token: stem, v });
+      }
+    }
+  }
+  surfaceTokens.sort((a, b) => b.token.length - a.token.length);
+  const surfaceByFirstChar = new Map<string, Array<{ token: string; v: VocabEntry }>>();
+  for (const st of surfaceTokens) {
+    const ch = st.token[0]!;
     if (!surfaceByFirstChar.has(ch)) surfaceByFirstChar.set(ch, []);
-    surfaceByFirstChar.get(ch)!.push(v);
+    surfaceByFirstChar.get(ch)!.push(st);
   }
 
   function matchVocabInJapaneseSentence(jp: string): VocabEntry[] {
@@ -1165,9 +1391,14 @@ async function main() {
     for (let i = 0; i < jp.length; i++) {
       const candidates = surfaceByFirstChar.get(jp[i]!);
       if (!candidates) continue;
-      for (const v of candidates) {
+      for (const { token, v } of candidates) {
         if (seenIds.has(v.id)) continue;
-        if (jp.startsWith(v.expression, i)) {
+        if (jp.startsWith(token, i)) {
+          if (token.length === 1) {
+            const prev = i > 0 ? jp[i - 1]! : '';
+            const next = i + 1 < jp.length ? jp[i + 1]! : '';
+            if (SINGLE_KANJI_RE.test(prev) || SINGLE_KANJI_RE.test(next)) continue;
+          }
           seenIds.add(v.id);
           matched.push(v);
           if (matched.length >= 8) return matched;
@@ -1292,31 +1523,28 @@ async function main() {
         if (!/[\u3040-\u30ff\u4e00-\u9faf]/.test(jp)) continue;
         if (isCorruptedText(jp) || isCorruptedText(en)) continue;
 
-        const linked: VocabEntry[] = directVocab ? [directVocab] : [];
-        if (linked.length === 0) {
-          // Only scan extra JMdict sentences if we still have room or if PT exists
-          if (sentenceMap.size > 22000 && !jpnIdToPt.has(tatId)) continue;
-          const surfaceHits = matchVocabInJapaneseSentence(jp);
-          if (surfaceHits.length === 0) continue;
-          linked.push(...surfaceHits);
-        }
-
         const rawPt = jpnIdToPt.get(tatId);
-        const validPt =
-          rawPt && !isCorruptedText(rawPt) && rawPt.length <= en.length * 2.2 + 25
-            ? rawPt
-            : undefined;
+        // Campaign sentences MUST have a real PT-BR translation (zero English sentences in campaign)
+        if (!rawPt || isCorruptedText(rawPt)) continue;
 
-        upsertSentence(tatId, jp, en, validPt, linked);
+        const linked: VocabEntry[] = directVocab ? [directVocab] : [];
+        const surfaceHits = matchVocabInJapaneseSentence(jp);
+        for (const sh of surfaceHits) {
+          if (!linked.some((x) => x.id === sh.id)) linked.push(sh);
+        }
+        if (linked.length === 0) continue;
+
+        upsertSentence(tatId, jp, en, rawPt, linked);
       }
     }
   }
 
-  // Classify sentences into N5 / N4 / N3 cleanly using effectiveKanjiLevel + vocab level
+  // Classify sentences into N5 / N4 / N3 cleanly using effectiveKanjiLevel + vocab level + N5 keigo filter
   const classifiedSentences: SentenceEntry[] = [];
   for (const item of sentenceMap.values()) {
-    const translation = item.pt ?? item.en;
-    if (!translation || isCorruptedText(translation)) continue;
+    // Strictly enforce 100% PT-BR in campaign sentences
+    if (!item.pt || isCorruptedText(item.pt)) continue;
+    const translation = item.pt;
 
     const kanjisInSent = extractKanjiChars(item.jp);
     let hardestLevel: JlptLevel = item.hardestVocabJlpt;
@@ -1335,6 +1563,8 @@ async function main() {
     if (outsideKanjiCount >= 1 && hardestLevel === 5) hardestLevel = 4;
     if (outsideKanjiCount >= 2 && hardestLevel === 4) hardestLevel = 3;
     if (hardestLevel === 5 && item.jp.length > 34) hardestLevel = 4;
+    // Never allow advanced keigo inside N5 sentences
+    if (hardestLevel === 5 && KEIGO_N5_RE.test(item.jp)) hardestLevel = 4;
 
     const minActRegion = hardestLevel === 5 ? 1 : hardestLevel === 4 ? 13 : 25;
     const maxActRegion = hardestLevel === 5 ? 12 : hardestLevel === 4 ? 24 : 36;
@@ -1346,8 +1576,8 @@ async function main() {
       tatoebaId: item.tatoebaId,
       jp: item.jp,
       translation,
-      translationLang: item.pt ? 'pt' : 'en',
-      ...(item.pt ? { translationPt: item.pt } : {}),
+      translationLang: 'pt',
+      translationPt: item.pt,
       ...(item.en ? { translationEn: item.en } : {}),
       jlpt: hardestLevel,
       regionId: `reg-${String(boundedReg).padStart(2, '0')}`,
@@ -1356,14 +1586,13 @@ async function main() {
     });
   }
 
-  // Prioritize Portuguese-translated sentences & clean concise length
+  // Prioritize concise, rich multi-vocab PT-BR sentences
   classifiedSentences.sort((a, b) => {
-    if (a.translationLang !== b.translationLang) return a.translationLang === 'pt' ? -1 : 1;
     if (b.vocabIds.length !== a.vocabIds.length) return b.vocabIds.length - a.vocabIds.length;
     return a.jp.length - b.jp.length;
   });
 
-  const sentencesN5 = classifiedSentences.filter((s) => s.jlpt === 5).slice(0, 2000);
+  const sentencesN5 = classifiedSentences.filter((s) => s.jlpt === 5).slice(0, 2500);
   const sentencesN4 = classifiedSentences.filter((s) => s.jlpt === 4).slice(0, 2500);
   const sentencesN3 = classifiedSentences.filter((s) => s.jlpt === 3).slice(0, 3500);
   const allSentences = [...sentencesN5, ...sentencesN4, ...sentencesN3];
@@ -1453,6 +1682,7 @@ async function main() {
   const dictEntries: DictEntry[] = [];
   for (const { word: w } of scoredDictCandidates) {
     if (dictEntries.length >= TARGET_DICT_SIZE) break;
+    const sense0Pos = w.sense[0]?.partOfSpeech ?? [];
     const allPos = Array.from(new Set(w.sense.flatMap((s) => s.partOfSpeech)));
     const rawEnList = w.sense
       .flatMap((s) => s.gloss.filter((g) => g.lang === 'eng').map((g) => g.text.trim()))
@@ -1477,7 +1707,7 @@ async function main() {
       id: w.id,
       k: kList,
       r: rList,
-      pos: linkedVocab?.pos ?? mapCanonicalPos(allPos),
+      pos: linkedVocab?.pos ?? mapCanonicalPos(sense0Pos, allPos, kList[0] ?? rList[0], rList[0]),
       jPos: allPos.slice(0, 6),
       m,
       mLang,

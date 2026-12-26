@@ -1,5 +1,6 @@
 import { BookOpen, CheckCircle2, Radio, Volume2, X } from 'lucide-react';
 import { ControlPrompt } from '@/components/icons/DualSenseIcons';
+import { formatConjugationClassPt, formatPosPt } from '@/core/labels';
 import { ttsEngine } from '@/core/tts';
 import { CAMPAIGN_REGIONS } from '@/data/regions';
 import { useAppStore } from '@/store/useAppStore';
@@ -16,8 +17,17 @@ export function BriefingModal() {
   const ttsRate = settings?.ttsRate ?? 0.85;
   const showEnBadge = settings?.showEnBadge ?? true;
 
-  const findExampleForVocab = (vocabId: string) =>
-    sentences.find((s) => s.vocabIds.includes(vocabId));
+  const findExampleForVocab = (vocabId: string, maxJlpt: number) => {
+    const matches = sentences.filter((s) => s.vocabIds.includes(vocabId));
+    if (matches.length === 0) return undefined;
+    // Prefer PT-BR sentences matching the region's JLPT level (or easier) and concise length
+    const levelFriendly = matches.filter((s) => s.jlpt >= maxJlpt);
+    const pool = levelFriendly.length > 0 ? levelFriendly : matches;
+    return [...pool].sort((a, b) => {
+      if (a.translationLang !== b.translationLang) return a.translationLang === 'pt' ? -1 : 1;
+      return a.jp.length - b.jp.length;
+    })[0];
+  };
 
   return (
     <div
@@ -28,8 +38,8 @@ export function BriefingModal() {
     >
       <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-panel border border-border-strong bg-bg-surface shadow-panel">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border-primary bg-bg-elevated px-5 py-3">
-          <div className="flex items-center gap-2.5">
+        <div className="kd-win95-titlebar flex items-center justify-between border-b border-border-primary bg-bg-elevated px-5 py-3">
+          <div className="kd-titlebar-text flex items-center gap-2.5">
             <Radio className="h-4 w-4 animate-pulse text-ink-accent" />
             <div>
               <h2 className="text-sm font-bold tracking-wider text-ink-accent">
@@ -62,7 +72,7 @@ export function BriefingModal() {
               </h3>
               <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
                 {activeBriefing.vocab.map((v) => {
-                  const ex = findExampleForVocab(v.id);
+                  const ex = findExampleForVocab(v.id, region?.jlpt ?? v.jlpt);
                   return (
                     <div
                       key={v.id}
@@ -88,7 +98,7 @@ export function BriefingModal() {
                               </span>
                             )}
                             <span className="rounded border border-border-subtle px-1 text-[10px] text-ink-muted">
-                              {v.pos}
+                              {formatPosPt(v.pos)}
                             </span>
                           </div>
                         </div>
@@ -191,8 +201,7 @@ export function BriefingModal() {
                           <span className="ml-2 text-ink-accent">{vb.meaning}</span>
                         </div>
                         <span className="rounded border border-border-subtle px-1 text-[10px] text-ink-muted">
-                          {vb.conjugationClass}
-                          {vb.isGodanRuException ? ' · る!' : ''}
+                          {formatConjugationClassPt(vb.conjugationClass, vb.isGodanRuException)}
                         </span>
                       </div>
                     ))}
