@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-25T23:40:52.792Z",
+  "sources": {
+    "jmdictRelease": "jmdict-simplified 3.6.2+20261221203755",
+    "kanjivgRelease": "KanjiVG r20260714",
+    "jlptSource": "open-anki-jlpt-decks (Tanos/Waller) + kanji-data (jlpt_new)",
+    "tatoebaSource": "Tatoeba Tanaka Corpus (via jmdict-examples) + Tatoeba jpn-por"
+  },
+  "counts": {
+    "vocab": {
+      "total": 3520,
+      "n5": 807,
+      "n4": 705,
+      "n3": 2008,
+      "ptCurated": 1751,
+      "enFallback": 1769,
+      "homophoneGroups": 333
+    },
+    "dictionary": {
+      "totalEntries": 30000,
+      "chunkCount": 20,
+      "indexedKeys": 68817
+    },
+    "kanji": {
+      "total": 720,
+      "n5": 85,
+      "n4": 186,
+      "n3": 449,
+      "withRealSvg": 720,
+      "ptCurated": 720,
+      "enFallback": 0
+    },
+    "sentences": {
+      "total": 8000,
+      "n5": 2000,
+      "n4": 2500,
+      "n3": 3500,
+      "ptAvailable": 3481,
+      "enFallback": 4519
+    },
+    "verbsAndAdjectives": {
+      "total": 1006,
+      "godan": 415,
+      "ichidan": 207,
+      "suru": 35,
+      "kuru": 1,
+      "iAdj": 114,
+      "naAdj": 234,
+      "godanRuExceptions": 145
+    },
+    "campaign": {
+      "acts": 3,
+      "regions": 36,
+      "hasInfiniteTower": true
+    }
+  },
+  "files": {
+    "vocab-n5.json": {
+      "path": "public/data/vocab-n5.json",
+      "count": 807,
+      "bytes": 409010
+    },
+    "vocab-n4.json": {
+      "path": "public/data/vocab-n4.json",
+      "count": 705,
+      "bytes": 381325
+    },
+    "vocab-n3.json": {
+      "path": "public/data/vocab-n3.json",
+      "count": 2008,
+      "bytes": 977290
+    },
+    "kanji-n5.json": {
+      "path": "public/data/kanji-n5.json",
+      "count": 85,
+      "bytes": 158887
+    },
+    "kanji-n4.json": {
+      "path": "public/data/kanji-n4.json",
+      "count": 186,
+      "bytes": 441025
+    },
+    "kanji-n3.json": {
+      "path": "public/data/kanji-n3.json",
+      "count": 449,
+      "bytes": 1186756
+    },
+    "verbs.json": {
+      "path": "public/data/verbs.json",
+      "count": 1006,
+      "bytes": 474029
+    },
+    "sentences-n5.json": {
+      "path": "public/data/sentences-n5.json",
+      "count": 2000,
+      "bytes": 596492
+    },
+    "sentences-n4.json": {
+      "path": "public/data/sentences-n4.json",
+      "count": 2500,
+      "bytes": 838595
+    },
+    "sentences-n3.json": {
+      "path": "public/data/sentences-n3.json",
+      "count": 3500,
+      "bytes": 1424494
+    },
+    "dict/chunk-00.json": {
+      "path": "public/data/dict/chunk-00.json",
+      "count": 1500,
+      "bytes": 305981
+    },
+    "dict/chunk-01.json": {
+      "path": "public/data/dict/chunk-01.json",
+      "count": 1500,
+      "bytes": 302611
+    },
+    "dict/chunk-02.json": {
+      "path": "public/data/dict/chunk-02.json",
+      "count": 1500,
+      "bytes": 303198
+    },
+    "dict/chunk-03.json": {
+      "path": "public/data/dict/chunk-03.json",
+      "count": 1500,
+      "bytes": 306201
+    },
+    "dict/chunk-04.json": {
+      "path": "public/data/dict/chunk-04.json",
+      "count": 1500,
+      "bytes": 304914
+    },
+    "dict/chunk-05.json": {
+      "path": "public/data/dict/chunk-05.json",
+      "count": 1500,
+      "bytes": 305779
+    },
+    "dict/chunk-06.json": {
+      "path": "public/data/dict/chunk-06.json",
+      "count": 1500,
+      "bytes": 304066
+    },
+    "dict/chunk-07.json": {
+      "path": "public/data/dict/chunk-07.json",
+      "count": 1500,
+      "bytes": 305550
+    },
+    "dict/chunk-08.json": {
+      "path": "public/data/dict/chunk-08.json",
+      "count": 1500,
+      "bytes": 304296
+    },
+    "dict/chunk-09.json": {
+      "path": "public/data/dict/chunk-09.json",
+      "count": 1500,
+      "bytes": 304884
+    },
+    "dict/chunk-10.json": {
+      "path": "public/data/dict/chunk-10.json",
+      "count": 1500,
+      "bytes": 305737
+    },
+    "dict/chunk-11.json": {
+      "path": "public/data/dict/chunk-11.json",
+      "count": 1500,
+      "bytes": 305629
+    },
+    "dict/chunk-12.json": {
+      "path": "public/data/dict/chunk-12.json",
+      "count": 1500,
+      "bytes": 303071
+    },
+    "dict/chunk-13.json": {
+      "path": "public/data/dict/chunk-13.json",
+      "count": 1500,
+      "bytes": 305604
+    },
+    "dict/chunk-14.json": {
+      "path": "public/data/dict/chunk-14.json",
+      "count": 1500,
+      "bytes": 304959
+    },
+    "dict/chunk-15.json": {
+      "path": "public/data/dict/chunk-15.json",
+      "count": 1500,
+      "bytes": 307612
+    },
+    "dict/chunk-16.json": {
+      "path": "public/data/dict/chunk-16.json",
+      "count": 1500,
+      "bytes": 307952
+    },
+    "dict/chunk-17.json": {
+      "path": "public/data/dict/chunk-17.json",
+      "count": 1500,
+      "bytes": 303494
+    },
+    "dict/chunk-18.json": {
+      "path": "public/data/dict/chunk-18.json",
+      "count": 1500,
+      "bytes": 304030
+    },
+    "dict/chunk-19.json": {
+      "path": "public/data/dict/chunk-19.json",
+      "count": 1500,
+      "bytes": 305683
+    },
+    "dict/index.json": {
+      "path": "public/data/dict/index.json",
+      "count": 68817,
+      "bytes": 2174138
+    },
+    "regions.json": {
+      "path": "public/data/regions.json",
+      "count": 36,
+      "bytes": 32806
+    }
+  }
+}

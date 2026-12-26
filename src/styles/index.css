@@ -1,0 +1,52 @@
+@import './tokens.css';
+@import './themes.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .jp-text,
+  ruby {
+    font-family: var(--font-jp);
+    line-height: var(--ruby-line-height);
+  }
+
+  rt {
+    font-family: var(--font-jp);
+    font-size: 0.62em;
+    color: var(--text-secondary);
+  }
+
+  :focus-visible,
+  [data-gamepad-focused='true'] {
+    outline: none;
+    box-shadow: var(--shadow-focus);
+  }
+}
+
+.crt-scanlines::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: var(--scanline-opacity);
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.45) 3px,
+    rgba(0, 0, 0, 0.45) 4px
+  );
+}

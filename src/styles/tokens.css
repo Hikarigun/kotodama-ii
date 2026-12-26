@@ -1,0 +1,266 @@
+/* KOTODAMA II // 言霊 — WCAG AA/AAA Audited Semantic Design Tokens (Phase 6 Theme Studio) */
+
+:root,
+[data-theme='os1994-green'] {
+  color-scheme: dark;
+  --bg-app: #060e0a;
+  --bg-surface: #0b1710;
+  --bg-elevated: #112218;
+  --bg-arena: #07120c;
+
+  --border-primary: #294332;
+  --border-subtle: #1a2d21;
+  --border-strong: #4e805f;
+
+  --text-primary: #dff8d8;
+  --text-secondary: #98c7a3;
+  --text-muted: #78a584;
+  --text-accent: #b2ff82;
+  --text-warning: #f0cf7b;
+  --text-danger: #ffaaa0;
+  --text-info: #7fe6d9;
+  --text-heal: #7af0a8;
+  --text-echo: #f0a6ff;
+
+  --focus-ring: #b2ff82;
+  --shadow-panel: 0 0 0 1px rgba(178, 255, 130, 0.09), 0 8px 24px rgba(0, 0, 0, 0.48);
+  --shadow-focus: 0 0 0 2px #060e0a, 0 0 0 4px #b2ff82, 0 0 16px rgba(178, 255, 130, 0.42);
+
+  --radius-panel: 4px;
+  --radius-card: 6px;
+  --radius-control: 4px;
+
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-jp: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+  --font-ui: 'IBM Plex Mono', 'Noto Sans JP', monospace;
+
+  --ruby-line-height: 1.95;
+  --scanline-opacity: 0.14;
+}
+
+/* ===================== OS 1994 · ÂMBAR RETRÔ ===================== */
+[data-theme='os1994-amber'] {
+  color-scheme: dark;
+  --bg-app: #100a04;
+  --bg-surface: #1b1207;
+  --bg-elevated: #271a0a;
+  --bg-arena: #140d05;
+
+  --border-primary: #634118;
+  --border-subtle: #3d270e;
+  --border-strong: #a8722a;
+
+  --text-primary: #ffeed1;
+  --text-secondary: #d8b47c;
+  --text-muted: #b5905a;
+  --text-accent: #ffbe55;
+  --text-warning: #ffe28a;
+  --text-danger: #ff9687;
+  --text-info: #8ce6ff;
+  --text-heal: #8ef0a8;
+  --text-echo: #f2a8ff;
+
+  --focus-ring: #ffbe55;
+  --shadow-panel: 0 0 0 1px rgba(255, 190, 85, 0.1), 0 8px 24px rgba(0, 0, 0, 0.52);
+  --shadow-focus: 0 0 0 2px #100a04, 0 0 0 4px #ffbe55, 0 0 16px rgba(255, 190, 85, 0.42);
+
+  --radius-panel: 4px;
+  --radius-card: 6px;
+  --radius-control: 4px;
+
+  --font-ui: 'IBM Plex Mono', 'Noto Sans JP', monospace;
+  --ruby-line-height: 1.95;
+  --scanline-opacity: 0.14;
+}
+
+/* ===================== WINDOWS 95 (KOTODAMA 95) ===================== */
+[data-theme='win95'] {
+  color-scheme: light;
+  --bg-app: #008080;
+  --bg-surface: #c0c0c0;
+  --bg-elevated: #d4d0c8;
+  --bg-arena: #000033;
+
+  --border-primary: #808080;
+  --border-subtle: #969696;
+  --border-strong: #000080;
+
+  --text-primary: #0a0a0a;
+  --text-secondary: #222222;
+  --text-muted: #383838;
+  --text-accent: #000080;
+  --text-warning: #613c00;
+  --text-danger: #8c0000;
+  --text-info: #00456b;
+  --text-heal: #00572b;
+  --text-echo: #660066;
+
+  --focus-ring: #000080;
+  --shadow-panel:
+    inset -1px -1px #0a0a0a,
+    inset 1px 1px #ffffff,
+    inset -2px -2px #808080,
+    inset 2px 2px #dfdfdf,
+    2px 2px 0 rgba(0, 0, 0, 0.32);
+  --shadow-focus:
+    0 0 0 2px #ffeb3b,
+    0 0 0 4px #000080;
+
+  --radius-panel: 0px;
+  --radius-card: 0px;
+  --radius-control: 0px;
+
+  --font-ui: 'Tahoma', 'Segoe UI', 'Noto Sans JP', sans-serif;
+  --ruby-line-height: 1.95;
+  --scanline-opacity: 0;
+}
+
+/* ===================== FRUTIGER AERO · CLARO AQUÁTICO ===================== */
+[data-theme='frutiger-light'] {
+  color-scheme: light;
+  --bg-app: #cfe9ff;
+  --bg-surface: rgba(255, 255, 255, 0.84);
+  --bg-elevated: rgba(255, 255, 255, 0.94);
+  --bg-arena: rgba(238, 249, 255, 0.9);
+
+  --border-primary: rgba(22, 118, 186, 0.34);
+  --border-subtle: rgba(22, 118, 186, 0.18);
+  --border-strong: #0066b8;
+
+  --text-primary: #072033;
+  --text-secondary: #1c405c;
+  --text-muted: #355873;
+  --text-accent: #005499;
+  --text-warning: #7a4500;
+  --text-danger: #a1161d;
+  --text-info: #005f6e;
+  --text-heal: #0b6637;
+  --text-echo: #7a1c8c;
+
+  --focus-ring: #005499;
+  --shadow-panel:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 10px 28px rgba(0, 84, 153, 0.14);
+  --shadow-focus:
+    0 0 0 2px #ffffff,
+    0 0 0 4px #005499,
+    0 0 18px rgba(0, 120, 212, 0.45);
+
+  --radius-panel: 14px;
+  --radius-card: 12px;
+  --radius-control: 9px;
+
+  --font-ui: 'Segoe UI', 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+  --ruby-line-height: 1.95;
+  --scanline-opacity: 0;
+}
+
+/* ===================== FRUTIGER AERO · AURORA NOTURNO ===================== */
+[data-theme='frutiger-aurora'] {
+  color-scheme: dark;
+  --bg-app: #071828;
+  --bg-surface: rgba(13, 34, 54, 0.82);
+  --bg-elevated: rgba(19, 48, 74, 0.9);
+  --bg-arena: rgba(9, 24, 38, 0.88);
+
+  --border-primary: rgba(100, 224, 255, 0.32);
+  --border-subtle: rgba(100, 224, 255, 0.16);
+  --border-strong: #6ef2cf;
+
+  --text-primary: #eefaff;
+  --text-secondary: #add6ea;
+  --text-muted: #84b4cc;
+  --text-accent: #6ef2cf;
+  --text-warning: #ffd67a;
+  --text-danger: #ff9c9c;
+  --text-info: #7ce0ff;
+  --text-heal: #76f2a6;
+  --text-echo: #e8a8ff;
+
+  --focus-ring: #6ef2cf;
+  --shadow-panel:
+    inset 0 1px 0 rgba(160, 240, 255, 0.22),
+    0 12px 30px rgba(0, 10, 22, 0.55);
+  --shadow-focus:
+    0 0 0 2px #071828,
+    0 0 0 4px #6ef2cf,
+    0 0 20px rgba(110, 242, 207, 0.48);
+
+  --radius-panel: 14px;
+  --radius-card: 12px;
+  --radius-control: 9px;
+
+  --font-ui: 'Segoe UI', 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+  --ruby-line-height: 1.95;
+  --scanline-opacity: 0;
+}
+
+/* ===================== NORMAL MODERNO · ESCURO CONFORTÁVEL ===================== */
+[data-theme='modern-dark'] {
+  color-scheme: dark;
+  --bg-app: #0f1115;
+  --bg-surface: #171a21;
+  --bg-elevated: #202530;
+  --bg-arena: #13161c;
+
+  --border-primary: #2d3444;
+  --border-subtle: #222836;
+  --border-strong: #53617e;
+
+  --text-primary: #f0f4fa;
+  --text-secondary: #b2bcd0;
+  --text-muted: #8a96ad;
+  --text-accent: #7ce38b;
+  --text-warning: #f2cc70;
+  --text-danger: #ff9696;
+  --text-info: #7ec4ff;
+  --text-heal: #6ee7a0;
+  --text-echo: #e2a3ff;
+
+  --focus-ring: #7ce38b;
+  --shadow-panel: 0 4px 18px rgba(0, 0, 0, 0.34);
+  --shadow-focus: 0 0 0 2px #0f1115, 0 0 0 4px #7ce38b;
+
+  --radius-panel: 10px;
+  --radius-card: 10px;
+  --radius-control: 7px;
+
+  --font-ui: 'Inter', 'Segoe UI', 'Noto Sans JP', system-ui, sans-serif;
+  --ruby-line-height: 1.95;
+  --scanline-opacity: 0;
+}
+
+/* ===================== NORMAL MODERNO · CLARO SUAVE ===================== */
+[data-theme='modern-light'] {
+  color-scheme: light;
+  --bg-app: #f4f6f9;
+  --bg-surface: #ffffff;
+  --bg-elevated: #edf1f7;
+  --bg-arena: #f7f9fc;
+
+  --border-primary: #cbd5e1;
+  --border-subtle: #e2e8f0;
+  --border-strong: #64748b;
+
+  --text-primary: #111827;
+  --text-secondary: #374151;
+  --text-muted: #4b5563;
+  --text-accent: #126e36;
+  --text-warning: #854d0e;
+  --text-danger: #b91c1c;
+  --text-info: #0369a1;
+  --text-heal: #046c4e;
+  --text-echo: #7e22ce;
+
+  --focus-ring: #126e36;
+  --shadow-panel: 0 2px 12px rgba(15, 23, 42, 0.08);
+  --shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #126e36;
+
+  --radius-panel: 10px;
+  --radius-card: 10px;
+  --radius-control: 7px;
+
+  --font-ui: 'Inter', 'Segoe UI', 'Noto Sans JP', system-ui, sans-serif;
+  --ruby-line-height: 1.95;
+  --scanline-opacity: 0;
+}

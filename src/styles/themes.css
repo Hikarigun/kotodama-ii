@@ -1,0 +1,480 @@
+/* ============================================================================
+ * KOTODAMA II // 言霊 — Phase 6 Dedicated Skin Craftsmanship
+ * 1. OS 1994 CRT (Verde-Fósforo & Âmbar Retrô)
+ * 2. Windows 95 (KOTODAMA 95: 3D bevels, #000080 titlebars, sinking cards/buttons,
+ *    segmented progress bars, embedded CRT arena, retro taskbar)
+ * 3. Frutiger Aero (Claro Aquático & Aurora Noturno: frosted glass, glossy UI)
+ * 4. Normal Moderno (Escuro Confortável & Claro Suave)
+ * ========================================================================== */
+
+/* Shared font-ui behavior so themes without monospace keep crisp sans + Noto Sans JP */
+.kd-app-shell {
+  font-family: var(--font-ui);
+}
+
+/* Progress track & fill primitives */
+.kd-progress-track {
+  position: relative;
+  overflow: hidden;
+}
+
+.kd-progress-fill {
+  height: 100%;
+  transition: width 260ms ease;
+}
+
+/* Unmistakable DualSense focus ring across ALL themes */
+[data-gamepad-focused='true'] {
+  outline: none;
+  box-shadow: var(--shadow-focus) !important;
+  position: relative;
+  z-index: 2;
+}
+
+/* ============================================================================
+ * 1. OS 1994 CRT (GREEN & AMBER)
+ * ========================================================================== */
+[data-theme='os1994-green'] .kd-app-shell {
+  background-image: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(178, 255, 130, 0.06) 0%,
+    rgba(6, 14, 10, 0) 62%
+  );
+}
+
+[data-theme='os1994-amber'] .kd-app-shell {
+  background-image: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(255, 190, 85, 0.07) 0%,
+    rgba(16, 10, 4, 0) 62%
+  );
+}
+
+[data-theme='os1994-green'] .kd-brand-title {
+  text-shadow: 0 0 10px rgba(178, 255, 130, 0.35);
+}
+
+[data-theme='os1994-amber'] .kd-brand-title {
+  text-shadow: 0 0 10px rgba(255, 190, 85, 0.38);
+}
+
+[data-theme='os1994-green'] .kd-progress-fill,
+[data-theme='os1994-amber'] .kd-progress-fill {
+  box-shadow: 0 0 8px currentColor;
+}
+
+/* ============================================================================
+ * 2. WINDOWS 95 (KOTODAMA 95)
+ * ========================================================================== */
+[data-theme='win95'] .kd-app-shell {
+  background-color: #008080;
+  background-image: none;
+}
+
+/* Authentic 3D Beveled Windows */
+[data-theme='win95'] .rounded-panel {
+  background-color: #c0c0c0 !important;
+  border: none !important;
+  box-shadow:
+    inset -1px -1px #0a0a0a,
+    inset 1px 1px #ffffff,
+    inset -2px -2px #808080,
+    inset 2px 2px #dfdfdf,
+    2px 2px 0 rgba(0, 0, 0, 0.28) !important;
+}
+
+/* Windows 95 Classic #000080 Title Bar (Header & Modals) */
+[data-theme='win95'] .kd-win95-titlebar {
+  background: linear-gradient(90deg, #000080 0%, #1084d0 100%) !important;
+  color: #ffffff !important;
+  border-bottom: 2px solid #808080 !important;
+}
+
+[data-theme='win95'] .kd-win95-titlebar .kd-titlebar-text {
+  color: #ffffff !important;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+[data-theme='win95'] .kd-win95-titlebar .kd-titlebar-text > span {
+  color: #ffffff !important;
+}
+
+[data-theme='win95'] .kd-win95-titlebar .kd-titlebar-text > span.border {
+  background-color: #ffffff !important;
+  color: #000080 !important;
+  border-color: #ffffff !important;
+}
+
+[data-theme='win95'] .kd-win95-titlebar button {
+  background-color: #c0c0c0 !important;
+  color: #0a0a0a !important;
+}
+
+[data-theme='win95'] .kd-win95-titlebar-btn {
+  background-color: #c0c0c0;
+  color: #0a0a0a;
+  font-weight: 700;
+  box-shadow:
+    inset -1px -1px #0a0a0a,
+    inset 1px 1px #ffffff,
+    inset -2px -2px #808080,
+    inset 2px 2px #dfdfdf;
+}
+
+[data-theme='win95'] .kd-win95-titlebar-btn:active {
+  box-shadow:
+    inset 1px 1px #0a0a0a,
+    inset -1px -1px #ffffff,
+    inset 2px 2px #808080,
+    inset -2px -2px #dfdfdf;
+  transform: translate(1px, 1px);
+}
+
+/* Raised 3D Buttons & Cards that SINK on click */
+[data-theme='win95'] button.rounded-control,
+[data-theme='win95'] .rounded-card {
+  background-color: #c0c0c0;
+  border: 1px solid #808080;
+  box-shadow:
+    inset -1px -1px #0a0a0a,
+    inset 1px 1px #ffffff,
+    inset -2px -2px #808080,
+    inset 2px 2px #dfdfdf;
+  transition: transform 60ms ease, box-shadow 60ms ease;
+}
+
+[data-theme='win95'] button.rounded-control:not(:disabled):active,
+[data-theme='win95'] button.rounded-card:not(:disabled):active {
+  box-shadow:
+    inset 1px 1px #0a0a0a,
+    inset -1px -1px #ffffff,
+    inset 2px 2px #808080,
+    inset -2px -2px #dfdfdf !important;
+  transform: translate(1px, 1px) !important;
+}
+
+/* Active navigation tab stays cleanly pressed/highlighted */
+[data-theme='win95'] nav button.border-ink-accent {
+  background-color: #dfdfdf !important;
+  color: #000080 !important;
+  font-weight: 700;
+  box-shadow:
+    inset 1px 1px #0a0a0a,
+    inset -1px -1px #ffffff,
+    inset 2px 2px #808080,
+    inset -2px -2px #dfdfdf;
+}
+
+/* Sunken 3D inputs, selects, textareas & content wells */
+[data-theme='win95'] input[type='text'],
+[data-theme='win95'] select,
+[data-theme='win95'] textarea {
+  background-color: #ffffff !important;
+  color: #0a0a0a !important;
+  border: none !important;
+  box-shadow:
+    inset 1px 1px #808080,
+    inset -1px -1px #ffffff,
+    inset 2px 2px #0a0a0a,
+    inset -2px -2px #dfdfdf !important;
+}
+
+/* Sunken sub-wells inside Win95 panels keep crisp light paper contrast */
+[data-theme='win95'] .rounded-panel .bg-bg-app,
+[data-theme='win95'] .rounded-panel .bg-bg-app\/80,
+[data-theme='win95'] .rounded-panel .bg-bg-app\/85 {
+  background-color: #eceae3 !important;
+  box-shadow:
+    inset 1px 1px #808080,
+    inset -1px -1px #ffffff;
+}
+
+/* Embedded CRT Combat Monitor inside Windows 95 (AAA contrast > 13:1!) */
+[data-theme='win95'] .kd-arena {
+  --bg-app: #000024;
+  --bg-surface: #000033;
+  --bg-elevated: #0a144d;
+  --bg-arena: #000033;
+  --border-primary: #3b5998;
+  --border-subtle: #1f3366;
+  --border-strong: #66b3ff;
+  --text-primary: #f2f7ff;
+  --text-secondary: #bed8ff;
+  --text-muted: #93b8f0;
+  --text-accent: #55ffff;
+  --text-warning: #ffe866;
+  --text-danger: #ff9e9e;
+  --text-info: #80f0ff;
+  background-color: #000033 !important;
+  box-shadow:
+    inset 2px 2px #0a0a0a,
+    inset -2px -2px #ffffff,
+    inset 3px 3px #808080,
+    inset -3px -3px #dfdfdf !important;
+}
+
+[data-theme='win95'] .kd-arena .bg-bg-app,
+[data-theme='win95'] .kd-arena .bg-bg-app\/80,
+[data-theme='win95'] .kd-arena .bg-bg-app\/85,
+[data-theme='win95'] .kd-arena .bg-bg-app\/90 {
+  background-color: rgba(0, 0, 36, 0.92) !important;
+  box-shadow: none;
+}
+
+/* Windows 95 Segmented Progress Bars */
+[data-theme='win95'] .kd-progress-track {
+  background-color: #ffffff !important;
+  border: none !important;
+  padding: 2px;
+  height: 14px !important;
+  box-shadow:
+    inset 1px 1px #808080,
+    inset -1px -1px #ffffff,
+    inset 2px 2px #0a0a0a;
+}
+
+[data-theme='win95'] .kd-progress-fill {
+  background-color: transparent !important;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #000080 0px,
+    #000080 9px,
+    transparent 9px,
+    transparent 11px
+  ) !important;
+}
+
+[data-theme='win95'] .kd-progress-fill.bg-ink-danger {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #8c0000 0px,
+    #8c0000 9px,
+    transparent 9px,
+    transparent 11px
+  ) !important;
+}
+
+[data-theme='win95'] .kd-progress-fill.bg-ink-warn {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #006060 0px,
+    #006060 9px,
+    transparent 9px,
+    transparent 11px
+  ) !important;
+}
+
+/* Windows 95 Retro Taskbar Footer */
+[data-theme='win95'] .kd-taskbar {
+  background-color: #c0c0c0 !important;
+  border-top: 2px solid #ffffff !important;
+  box-shadow: inset 0 1px 0 #dfdfdf;
+}
+
+[data-theme='win95'] .kd-win95-start {
+  background-color: #c0c0c0;
+  color: #0a0a0a;
+  font-weight: 700;
+  box-shadow:
+    inset -1px -1px #0a0a0a,
+    inset 1px 1px #ffffff,
+    inset -2px -2px #808080,
+    inset 2px 2px #dfdfdf;
+}
+
+[data-theme='win95'] .kd-win95-start:active {
+  box-shadow:
+    inset 1px 1px #0a0a0a,
+    inset -1px -1px #ffffff,
+    inset 2px 2px #808080,
+    inset -2px -2px #dfdfdf;
+  transform: translate(1px, 1px);
+}
+
+[data-theme='win95'] .kd-win95-tray {
+  background-color: #c0c0c0;
+  box-shadow:
+    inset 1px 1px #808080,
+    inset -1px -1px #ffffff;
+}
+
+/* Windows 95 Unmistakable DualSense Focus */
+[data-theme='win95'] [data-gamepad-focused='true'] {
+  outline: 2px dotted #0a0a0a !important;
+  outline-offset: -4px;
+  box-shadow:
+    0 0 0 2px #ffeb3b,
+    0 0 0 4px #000080 !important;
+}
+
+/* ============================================================================
+ * 3A. FRUTIGER AERO · CLARO AQUÁTICO
+ * ========================================================================== */
+[data-theme='frutiger-light'] .kd-app-shell {
+  background-color: #cfe9ff;
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.85) 0%, transparent 36%),
+    radial-gradient(circle at 86% 18%, rgba(112, 224, 240, 0.45) 0%, transparent 42%),
+    radial-gradient(circle at 60% 92%, rgba(125, 232, 185, 0.34) 0%, transparent 45%),
+    linear-gradient(180deg, #9dd5ff 0%, #d4eeff 46%, #eaf7ff 100%);
+  background-attachment: fixed;
+}
+
+[data-theme='frutiger-light'] .kd-header,
+[data-theme='frutiger-light'] .kd-taskbar {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(226, 244, 255, 0.82) 52%,
+    rgba(210, 238, 255, 0.86) 100%
+  ) !important;
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 4px 20px rgba(0, 84, 153, 0.12);
+}
+
+[data-theme='frutiger-light'] .rounded-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(241, 250, 255, 0.82) 100%
+  ) !important;
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 0 1px rgba(0, 102, 184, 0.2),
+    0 10px 28px rgba(0, 84, 153, 0.14) !important;
+}
+
+/* Readable Glossy Buttons & Cards */
+[data-theme='frutiger-light'] button.rounded-control,
+[data-theme='frutiger-light'] button.rounded-card {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(235, 248, 255, 0.86) 49%,
+    rgba(214, 239, 255, 0.88) 51%,
+    rgba(234, 249, 255, 0.92) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 6px rgba(0, 84, 153, 0.14);
+}
+
+[data-theme='frutiger-light'] button.rounded-control:not(:disabled):hover,
+[data-theme='frutiger-light'] button.rounded-card:not(:disabled):hover {
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 4px 14px rgba(0, 114, 206, 0.24);
+}
+
+[data-theme='frutiger-light'] .kd-progress-track {
+  background: linear-gradient(180deg, #cce4f7 0%, #e6f4ff 100%) !important;
+  border-radius: 999px;
+}
+
+[data-theme='frutiger-light'] .kd-progress-fill {
+  border-radius: 999px;
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.12) 48%,
+    rgba(0, 0, 0, 0.08) 52%,
+    rgba(255, 255, 255, 0.18) 100%
+  );
+}
+
+/* ============================================================================
+ * 3B. FRUTIGER AERO · AURORA NOTURNO
+ * ========================================================================== */
+[data-theme='frutiger-aurora'] .kd-app-shell {
+  background-color: #071828;
+  background-image:
+    radial-gradient(ellipse at 18% 8%, rgba(56, 226, 190, 0.24) 0%, transparent 45%),
+    radial-gradient(ellipse at 82% 14%, rgba(64, 168, 255, 0.26) 0%, transparent 48%),
+    radial-gradient(ellipse at 52% 96%, rgba(110, 242, 207, 0.14) 0%, transparent 45%),
+    linear-gradient(180deg, #061423 0%, #0a1f33 55%, #071625 100%);
+  background-attachment: fixed;
+}
+
+[data-theme='frutiger-aurora'] .kd-header,
+[data-theme='frutiger-aurora'] .kd-taskbar {
+  background: linear-gradient(
+    180deg,
+    rgba(19, 49, 76, 0.88) 0%,
+    rgba(11, 30, 49, 0.84) 100%
+  ) !important;
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(145, 236, 255, 0.24),
+    0 6px 24px rgba(0, 8, 18, 0.5);
+}
+
+[data-theme='frutiger-aurora'] .rounded-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(18, 46, 72, 0.82) 0%,
+    rgba(10, 27, 44, 0.84) 100%
+  ) !important;
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  box-shadow:
+    inset 0 1px 0 rgba(145, 236, 255, 0.22),
+    0 12px 30px rgba(0, 8, 18, 0.52) !important;
+}
+
+[data-theme='frutiger-aurora'] button.rounded-control,
+[data-theme='frutiger-aurora'] button.rounded-card {
+  background-image: linear-gradient(
+    180deg,
+    rgba(120, 220, 255, 0.16) 0%,
+    rgba(120, 220, 255, 0.04) 49%,
+    rgba(0, 12, 24, 0.14) 51%,
+    rgba(110, 242, 207, 0.08) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(160, 240, 255, 0.22),
+    0 3px 10px rgba(0, 8, 18, 0.35);
+}
+
+[data-theme='frutiger-aurora'] .kd-progress-track {
+  border-radius: 999px;
+}
+
+[data-theme='frutiger-aurora'] .kd-progress-fill {
+  border-radius: 999px;
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(255, 255, 255, 0.06) 50%,
+    rgba(0, 0, 0, 0.15) 52%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+}
+
+/* ============================================================================
+ * 4. NORMAL MODERNO (ESCURO CONFORTÁVEL & CLARO SUAVE)
+ * ========================================================================== */
+[data-theme='modern-dark'] .kd-progress-track,
+[data-theme='modern-light'] .kd-progress-track {
+  border-radius: 999px;
+}
+
+[data-theme='modern-dark'] .kd-progress-fill,
+[data-theme='modern-light'] .kd-progress-fill {
+  border-radius: 999px;
+}
+
+/* Guarantee Noto Sans JP crispness & ruby clearance across all 7 themes */
+.jp-text,
+ruby {
+  font-family: var(--font-jp) !important;
+  line-height: var(--ruby-line-height) !important;
+  text-rendering: optimizeLegibility;
+}
